@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Folgas e Dispensas — COE/PMERJ</title>
+
+  <!-- PWA: instalação como app (Android/Chrome) -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#1B3A6B">
+
+  <!-- PWA: instalação como app (iOS/Safari) -->
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Folgas COE">
+
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #eef1f6;
+      color: #1f2937;
+      padding: 16px;
+    }
+    .card {
+      max-width: 480px;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: 12px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+      overflow: hidden;
+    }
+    .header {
+      background: #1B3A6B;
+      color: #ffffff;
+      padding: 20px 20px 16px;
+      text-align: center;
+    }
+    .header h1 {
+      font-size: 18px;
+      margin: 0 0 4px;
+      letter-spacing: 0.3px;
+    }
+    .header p {
+      margin: 0;
+      font-size: 12.5px;
+      opacity: 0.85;
+    }
+    .body { padding: 20px; }
+    label {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #1B3A6B;
+      margin: 16px 0 6px;
+    }
+    input[type="text"], select {
+      width: 100%;
+      padding: 12px 10px;
+      font-size: 15px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #f8fafc;
+    }
+    .apto-options {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .apto-options label.choice {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 12px 8px;
+      border: 2px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #334155;
+      margin: 0;
+      cursor: pointer;
+    }
+    .apto-options input[type="radio"] { margin: 0; }
+    .apto-options label.choice.selected {
+      border-color: #1B3A6B;
+      background: #eaf0fb;
+      color: #1B3A6B;
+    }
+    .secao {
+      display: none;
+      margin-top: 8px;
+      padding: 14px;
+      background: #f8fafc;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+    }
+    .secao.ativa { display: block; }
+    button#btnEnviar {
+      width: 100%;
+      margin-top: 22px;
+      padding: 14px;
+      font-size: 16px;
+      font-weight: 700;
+      color: #ffffff;
+      background: #1B3A6B;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    button#btnEnviar:disabled {
+      background: #94a3b8;
+      cursor: not-allowed;
+    }
+    #mensagem {
+      margin-top: 16px;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      white-space: pre-line;
+      display: none;
+    }
+    #mensagem.sucesso {
+      display: block;
+      background: #e7f6ec;
+      color: #166534;
+      border: 1px solid #bbf7d0;
+    }
+    #mensagem.erro {
+      display: block;
+      background: #fdecec;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+    }
+    .aviso {
+      font-size: 11.5px;
+      color: #64748b;
+      margin-top: 14px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <div class="header">
+      <h1>Folgas e Dispensas — COE/PMERJ</h1>
+      <p>Preencha com atenção. Só é permitido 1 envio por semana.</p>
+    </div>
+
+    <div class="body">
+      <form id="formFolga" onsubmit="enviar(event)">
+
+        <label for="rg">RG (Matrícula)</label>
+        <input type="text" id="rg" placeholder="Ex: 82.061" inputmode="numeric" required>
+
+        <label>Você é Apto A ou Apto B?</label>
+        <div class="apto-options">
+          <label class="choice" id="lblAptoA">
+            <input type="radio" name="apto" value="A" onchange="mudarApto()"> Apto A
+          </label>
+          <label class="choice" id="lblAptoB">
+            <input type="radio" name="apto" value="B" onchange="mudarApto()"> Apto B
+          </label>
+        </div>
+
+        <div class="secao" id="secaoA">
+          <label for="diaFolga">Dia da FOLGA</label>
+          <select id="diaFolga"></select>
+
+          <label for="diaDispensa">Dia da DISPENSA</label>
+          <select id="diaDispensa"></select>
+        </div>
+
+        <div class="secao" id="secaoB">
+          <label for="dia1">1º Dia de DISPENSA</label>
+          <select id="dia1"></select>
+
+          <label for="dia2">2º Dia de DISPENSA</label>
+          <select id="dia2"></select>
+        </div>
+
+        <button type="submit" id="btnEnviar">Enviar</button>
+      </form>
+
+      <div id="mensagem"></div>
+
+      <p class="aviso">Em caso de erro ou dúvida, fale com a administração do COE.</p>
+    </div>
+  </div>
+
+  <script>
+    // ======================================================================
+    // ATENÇÃO: troque a URL abaixo pela URL do seu Web App do Apps Script
+    // (Implantar > Gerenciar implantações > copiar URL do app da Web).
+    // ======================================================================
+    const API_URL = 'https://script.google.com/macros/s/AKfycbyK2rJl_x_vBexLyrlj7GzrCGyYH1NZSYA-g9oWvPZkOgh-lng-5TwImV8cco3WNPCqYg/exec';
+
+    const DIAS = [
+      { key: 'segunda', label: 'Segunda-feira' },
+      { key: 'terca',   label: 'Terça-feira'   },
+      { key: 'quarta',  label: 'Quarta-feira'  },
+      { key: 'quinta',  label: 'Quinta-feira'  },
+      { key: 'sexta',   label: 'Sexta-feira'   }
+    ];
+
+    function montarSelect(id) {
+      const sel = document.getElementById(id);
+      sel.innerHTML = '<option value="">Selecione...</option>' +
+        DIAS.map(function (d) { return '<option value="' + d.key + '">' + d.label + '</option>'; }).join('');
+    }
+
+    ['diaFolga', 'diaDispensa', 'dia1', 'dia2'].forEach(montarSelect);
+
+    // Preenche os rótulos com a data real da semana (vem da API do Apps Script)
+    fetch(API_URL + '?action=infoSemana')
+      .then(function (r) { return r.json(); })
+      .then(function (info) {
+        DIAS.forEach(function (d) {
+          if (info[d.key]) d.label = info[d.key];
+        });
+        ['diaFolga', 'diaDispensa', 'dia1', 'dia2'].forEach(montarSelect);
+      })
+      .catch(function (erro) {
+        console.error('Não foi possível carregar as datas da semana:', erro);
+      });
+
+    function mudarApto() {
+      const apto = document.querySelector('input[name="apto"]:checked').value;
+      document.getElementById('lblAptoA').classList.toggle('selected', apto === 'A');
+      document.getElementById('lblAptoB').classList.toggle('selected', apto === 'B');
+      document.getElementById('secaoA').classList.toggle('ativa', apto === 'A');
+      document.getElementById('secaoB').classList.toggle('ativa', apto === 'B');
+    }
+
+    function mostrarMensagem(texto, tipo) {
+      const el = document.getElementById('mensagem');
+      el.textContent = texto;
+      el.className = tipo;
+    }
+
+    function enviar(ev) {
+      ev.preventDefault();
+
+      const rg = document.getElementById('rg').value.trim();
+      const aptoEl = document.querySelector('input[name="apto"]:checked');
+
+      if (!rg) {
+        mostrarMensagem('Informe o RG.', 'erro');
+        return;
+      }
+      if (!aptoEl) {
+        mostrarMensagem('Selecione Apto A ou Apto B.', 'erro');
+        return;
+      }
+
+      const apto = aptoEl.value;
+      const dados = { action: 'registrar', rg: rg, apto: apto };
+
+      if (apto === 'A') {
+        dados.diaFolga = document.getElementById('diaFolga').value;
+        dados.diaDispensa = document.getElementById('diaDispensa').value;
+        if (!dados.diaFolga || !dados.diaDispensa) {
+          mostrarMensagem('Selecione o dia de folga e o dia de dispensa.', 'erro');
+          return;
+        }
+        if (dados.diaFolga === dados.diaDispensa) {
+          mostrarMensagem('O dia de folga e o dia de dispensa precisam ser diferentes.', 'erro');
+          return;
+        }
+      } else {
+        dados.dia1 = document.getElementById('dia1').value;
+        dados.dia2 = document.getElementById('dia2').value;
+        if (!dados.dia1 || !dados.dia2) {
+          mostrarMensagem('Selecione os dois dias de dispensa.', 'erro');
+          return;
+        }
+        if (dados.dia1 === dados.dia2) {
+          mostrarMensagem('Os dois dias de dispensa precisam ser diferentes.', 'erro');
+          return;
+        }
+      }
+
+      const btn = document.getElementById('btnEnviar');
+      btn.disabled = true;
+      btn.textContent = 'Enviando...';
+      mostrarMensagem('', '');
+      document.getElementById('mensagem').className = '';
+
+      const query = new URLSearchParams(dados).toString();
+
+      fetch(API_URL + '?' + query)
+        .then(function (r) { return r.json(); })
+        .then(function (resultado) {
+          if (resultado.success) {
+            mostrarMensagem(resultado.message, 'sucesso');
+            document.getElementById('formFolga').reset();
+            document.getElementById('secaoA').classList.remove('ativa');
+            document.getElementById('secaoB').classList.remove('ativa');
+            document.getElementById('lblAptoA').classList.remove('selected');
+            document.getElementById('lblAptoB').classList.remove('selected');
+          } else {
+            mostrarMensagem(resultado.error || 'Erro desconhecido.', 'erro');
+          }
+        })
+        .catch(function (erro) {
+          mostrarMensagem('Falha de conexão. Verifique a internet e tente novamente.', 'erro');
+          console.error(erro);
+        })
+        .finally(function () {
+          btn.disabled = false;
+          btn.textContent = 'Enviar';
+        });
+    }
+
+    // Registra o Service Worker (permite instalar como app / abrir offline)
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js').catch(function (erro) {
+          console.error('Falha ao registrar Service Worker:', erro);
+        });
+      });
+    }
+  </script>
+
+</body>
+</html>
